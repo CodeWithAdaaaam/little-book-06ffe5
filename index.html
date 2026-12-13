@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>For Hiba</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Lora:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#fbf5e9; --ink:#4a3b32; --rose:#a8455a; --cover:#5d2a37; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; overflow:hidden; }
+  body {
+    background:radial-gradient(circle at 50% 40%, #7a4250, #2b141a);
+    color:var(--ink); font-family:Lora, Georgia, serif;
+    -webkit-tap-highlight-color:transparent; user-select:none;
+  }
+  .hidden { display:none !important; }
+
+  /* first slide */
+  #rotate {
+    position:fixed; inset:0; z-index:10; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:28px; padding:32px;
+    text-align:center; color:var(--paper);
+  }
+  #rotate h1 { font:700 clamp(34px, 6vmin, 68px)/1.2 Caveat, cursive; max-width:14em; }
+  #sideways { opacity:.8; }
+  .tablet {
+    width:96px; height:132px; border:5px solid var(--paper); border-radius:14px;
+    animation:turn 2.4s ease-in-out infinite;
+  }
+  @keyframes turn { 0%,20% { transform:rotate(0); } 60%,85% { transform:rotate(-90deg); } 100% { transform:rotate(0); } }
+  button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+  #open { border:2px solid var(--paper); border-radius:40px; padding:12px 34px; font-size:18px; }
+
+  /* book */
+  #stage {
+    height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:8px env(safe-area-inset-right) 8px env(safe-area-inset-left);
+  }
+  #book {
+    position:relative; width:min(94vw, 150vh); height:min(84vh, 62vw);
+    perspective:1800px; display:flex;
+  }
+  .page {
+    width:50%; height:100%; background:var(--paper); overflow:hidden;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; gap:3.5vh; padding:4vh 3vw;
+  }
+  .left  { border-radius:10px 0 0 10px; box-shadow:inset -18px 0 24px -18px rgba(0,0,0,.35); }
+  .right { border-radius:0 10px 10px 0; box-shadow:inset 18px 0 24px -18px rgba(0,0,0,.35); }
+  .page.cover { background:var(--cover); color:var(--paper); }
+  .page.cover h2 { color:var(--paper); }
+  h2 { font:700 clamp(24px, min(9vh, 6vw), 84px)/1.05 Caveat, cursive; color:var(--rose); }
+  p  { font-size:clamp(12px, min(4vh, 2.5vw), 30px); line-height:1.55; max-width:34ch; }
+  .hint { opacity:.6; font-style:italic; }
+
+  .page { container-type:size; }
+  .page[class*=" n"] { flex-direction:row; flex-wrap:wrap; align-content:center; gap:3cqh 3cqw; padding:3cqh 3cqw; }
+  .polaroid {
+    background:#fff; padding:8px 8px 6px; box-shadow:0 6px 16px rgba(0,0,0,.25);
+    transform:rotate(-2.5deg); position:relative;
+  }
+  .polaroid:nth-child(even) { transform:rotate(2.5deg); }
+  .polaroid::before {
+    content:""; position:absolute; top:-9px; left:50%; width:58px; height:18px;
+    transform:translateX(-50%) rotate(3deg); background:rgba(232,205,160,.8);
+  }
+  .polaroid img { display:block; max-width:var(--w); max-height:var(--h); -webkit-user-drag:none; }
+  .n1 { --w:80cqw; --h:76cqh; }
+  .n2 { --w:42cqw; --h:68cqh; }
+  .n4 { --w:40cqw; --h:37cqh; }
+  /* two wide photos sit one above the other */
+  .n2.wide { --w:80cqw; --h:35cqh; }
+  figcaption { font:500 clamp(14px, 5cqw, 34px) Caveat, cursive; padding-top:4px; }
+
+  @media (orientation:portrait) {
+    .n4 { --w:20cqw; --h:74cqh; }   /* upright: four in one row */
+  }
+
+  /* turning page */
+  .leaf {
+    position:absolute; top:0; width:50%; height:100%; transform-style:preserve-3d;
+    transition:transform .9s cubic-bezier(.45,.05,.3,1); z-index:5;
+  }
+  .leaf.next { left:50%; transform-origin:left center; }
+  .leaf.prev { left:0; transform-origin:right center; }
+  .leaf > .page { position:absolute; inset:0; width:100%; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .leaf > .back { transform:rotateY(180deg); }
+
+  nav { display:flex; gap:24px; align-items:center; color:var(--paper); font-size:14px; height:12vh; max-height:64px; }
+  nav button { font-size:26px; padding:0 16px; }
+  nav button:disabled { opacity:.2; }
+
+  /* "continue anyway" in portrait: one page above the other */
+  @media (orientation:portrait) {
+    #book { flex-direction:column; width:92vw; height:86vh; }
+    .page { width:100%; height:50%; gap:1.5vh; padding:2vh 4vw; }
+    figcaption { font-size:clamp(14px, 2.6cqw, 30px); }
+    .left  { border-radius:10px 10px 0 0; box-shadow:none; }
+    .right { border-radius:0 0 10px 10px; box-shadow:inset 0 18px 24px -18px rgba(0,0,0,.3); }
+    h2 { font-size:clamp(24px, 8vw, 72px); }
+    p  { font-size:clamp(13px, 3.4vw, 28px); }
+  }
+  @media (prefers-reduced-motion:reduce) { .leaf, .tablet { transition:none; animation:none; } }
+</style>
+</head>
+<body>
+
+<div id="rotate">
+  <div class="tablet" aria-hidden="true"></div>
+  <h1>Use your iPad for a better experience</h1>
+  <p id="sideways">and hold it sideways</p>
+  <button id="open">tap to open</button>
+</div>
+
+<main id="stage" class="hidden">
+  <div id="book"></div>
+  <nav>
+    <button id="prev" aria-label="Previous page">&#8249;</button>
+    <span id="count"></span>
+    <button id="next" aria-label="Next page">&#8250;</button>
+  </nav>
+</main>
+
+<script>
+/* ===== EDIT THE BOOK HERE =====
+   Text in [brackets] is a placeholder.
+   Photos are in the "img" folder. A page can hold 1 to 4 of them: [file name, caption] */
+const BOOK = [
+  [ { cover:true, title:"For Hiba", text:"a little book, from Adam" },
+    { title:"I wrote you something", text:"Take your time with it.", hint:"tap or swipe to turn the page" } ],
+
+  [ { photos:[["surprise","that face"]] },
+    { title:"Remember this?", text:"Your hands over your mouth, trying to hide how happy you were. Our first birthday together, and not the last one. I want to make you that happy every day of my life." } ],
+
+  [ { photos:[["gift","one year"]] },
+    { title:"Our first year", text:"The gift I gave you that day. One year of us, and I want so many more." } ],
+
+  [ { photos:[["painting","made by you"]] },
+    { title:"You painted this for me", text:"You made it with your own hands, just for me. I love it, and I love the person who painted it." } ],
+
+  [ { photos:[["dinner","us"],["flowers","all for you"]] },
+    { title:"And all of this", text:"I loved every second of trying to make you happy. I don't ever want to stop paying that much attention to you." } ],
+
+  [ { photos:[["night","our kind of night"],["concert","loud and happy"]] },
+    { photos:[["shop","partners"]] } ],
+
+  [ { photos:[["pasta","caught you"]] },
+    { photos:[["table","table for two"]] } ],
+
+  [ { photos:[["silly","fighting tears"],["blue","favourite grimace"]] },
+    { title:"Things I love about you", text:"How silly you let yourself be with me.<br>How you make me laugh without even trying.<br>How being next to you makes an ordinary day better." } ],
+
+  [ { photos:[["cafe",""],["sweater",""],["bracelets",""],["car",""]] },
+    { title:"Your hand in mine", text:"It's still my favourite place to be." } ],
+
+  [ { photos:[["heart","ours"],["dinnerhands",""]] },
+    { photos:[["hug","stay here"],["close","my person"]] } ],
+
+  [ { title:"Hiba, I'm sorry.", text:"I did such bad things these past days. I made you feel betrayed, and I regret it. You should have heard it from me." },
+    { title:"I should have said it", text:"When she came along, the answer was easy: I have someone. Instead I gave her explanations. Saying that you're my person should never be difficult." } ],
+
+  [ { title:"Your patience", text:"When I'm out and don't answer for hours, you give me the benefit of the doubt. When you missed one question, I decided you were ignoring me. I should have just asked again." },
+    { title:"What I've done", text:"I've stopped answering her. If you have questions, I'll answer them honestly." } ],
+
+  [ { title:"No rush", text:"I don't get to decide when this is in the past. You do. You trusted me, and I put you in a position you didn't deserve." },
+    { title:"Starting now", text:"This letter is where I start, not where I stop. You shouldn't have to tell me how to make it right. Watch what I do." } ],
+
+  [ { photos:[["dinner","us"]] },
+    { title:"Thank you", text:"For not giving up on us. We've been through too much for me to be careless with it. Take the time you need. I'm here.<br><br>Yours,<br>Adam" } ]
+];
+
+// load every photo up front so pages don't pop in while turning
+BOOK.flat().flatMap(p => p.photos || []).forEach(([name]) => { new Image().src = "img/" + name + ".jpg"; });
+
+const WIDE = ["blue", "hug", "silly", "close"];
+const $ = id => document.getElementById(id);
+const book = $("book");
+let current = 0, turning = false, opened = false;
+
+function page(data, side) {
+  const el = document.createElement("div");
+  el.className = "page " + side + (data.cover ? " cover" : "");
+  if (data.photos) {
+    el.classList.add("n" + data.photos.length);
+    el.innerHTML = data.photos.map(([name, caption]) =>
+      '<figure class="polaroid"><img src="img/' + name + '.jpg" alt="" draggable="false">' +
+      (caption ? "<figcaption>" + caption + "</figcaption>" : "") + "</figure>").join("");
+  } else {
+    el.innerHTML = (data.title ? "<h2>" + data.title + "</h2>" : "") +
+      "<p>" + data.text + "</p>" +
+      (data.hint ? '<p class="hint">' + data.hint + "</p>" : "");
+  }
+  if (data.photos && data.photos.every(([name]) => WIDE.includes(name))) el.classList.add("wide");
+  return el;
+}
+
+function show(left, right) {
+  book.replaceChildren(page(BOOK[left][0], "left"), page(BOOK[right][1], "right"));
+}
+
+function updateNav() {
+  $("prev").disabled = current === 0;
+  $("next").disabled = current === BOOK.length - 1;
+  $("count").textContent = (current + 1) + " / " + BOOK.length;
+}
+
+function go(step) {
+  const target = current + step;
+  if (turning || target < 0 || target >= BOOK.length) return;
+  const from = current;
+  current = target;
+  updateNav();
+
+  if (matchMedia("(orientation:portrait), (prefers-reduced-motion:reduce)").matches) {
+    show(target, target);
+    book.animate([{ opacity:0 }, { opacity:1 }], 500);
+    return;
+  }
+
+  turning = true;
+  const forward = step > 0;
+  // underneath: the page being revealed, plus the page that stays until the leaf lands
+  show(forward ? from : target, forward ? target : from);
+  const leaf = document.createElement("div");
+  leaf.className = "leaf " + (forward ? "next" : "prev");
+  const front = page(BOOK[from][forward ? 1 : 0], forward ? "right" : "left");
+  const back = page(BOOK[target][forward ? 0 : 1], forward ? "left" : "right");
+  back.classList.add("back");
+  leaf.append(front, back);
+  book.append(leaf);
+  leaf.offsetWidth; // apply the start position before animating
+  leaf.style.transform = "rotateY(" + (forward ? -180 : 180) + "deg)";
+  setTimeout(() => { show(target, target); turning = false; }, 920);
+}
+
+function layout() {
+  $("sideways").classList.toggle("hidden", !matchMedia("(orientation:portrait)").matches);
+  $("rotate").classList.toggle("hidden", opened);
+  $("stage").classList.toggle("hidden", !opened);
+}
+
+$("open").onclick = () => { opened = true; layout(); };
+$("prev").onclick = () => go(-1);
+$("next").onclick = () => go(1);
+
+let startX = null;
+book.addEventListener("pointerdown", e => startX = e.clientX);
+book.addEventListener("pointerup", e => {
+  if (startX === null) return;
+  const dx = e.clientX - startX;
+  startX = null;
+  if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+  else go(e.clientX > innerWidth / 2 ? 1 : -1);
+});
+book.style.touchAction = "none";
+addEventListener("keydown", e => {
+  if (!opened) return;
+  if (e.key === "ArrowRight") go(1);
+  if (e.key === "ArrowLeft") go(-1);
+});
+addEventListener("resize", layout);
+
+show(0, 0);
+updateNav();
+layout();
+</script>
+</body>
+</html>
