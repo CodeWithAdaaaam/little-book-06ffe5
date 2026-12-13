@@ -24,7 +24,8 @@
     text-align:center; color:var(--paper);
   }
   #rotate h1 { font:700 clamp(34px, 6vmin, 68px)/1.2 Caveat, cursive; max-width:14em; }
-  #sideways { opacity:.8; }
+  #sideways { opacity:.85; line-height:1.7; font-size:clamp(14px, 2.6vmin, 24px); max-width:28em; }
+  #sideways small { opacity:.75; }
   .tablet {
     width:96px; height:132px; border:5px solid var(--paper); border-radius:14px;
     animation:turn 2.4s ease-in-out infinite;
@@ -110,7 +111,7 @@
 <div id="rotate">
   <div class="tablet" aria-hidden="true"></div>
   <h1>Use your iPad for a better experience</h1>
-  <p id="sideways">and hold it sideways</p>
+  <p id="sideways">Turn off Rotation Lock and hold it sideways.<br><small>Swipe down from the top-right corner, then tap the lock icon.</small></p>
   <button id="open">tap to open</button>
 </div>
 
